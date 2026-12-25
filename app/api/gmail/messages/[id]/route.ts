@@ -1,8 +1,11 @@
 import { createDemoState } from "@/lib/demo-data";
 import { listGmailMessages } from "@/lib/gmail";
+import { rejectIfSignedOut } from "@/lib/guard";
 import { getConnection } from "@/lib/request";
 
 export async function GET(_request: Request, context: RouteContext<"/api/gmail/messages/[id]">) {
+  const denied = await rejectIfSignedOut();
+  if (denied) return denied;
   const { id } = await context.params;
   const connection = await getConnection();
 

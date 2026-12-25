@@ -1,7 +1,5 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
-import { AppShell } from "@/components/AppShell";
-import { MailProvider } from "@/components/MailProvider";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -25,11 +23,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       lang="en"
       className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
     >
-      <body className="min-h-full">
-        <MailProvider>
-          <AppShell>{children}</AppShell>
-        </MailProvider>
-      </body>
+      <body className="min-h-full">{children}</body>
     </html>
   );
 }

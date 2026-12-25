@@ -1,4 +1,5 @@
 import { modifyGmailMessages } from "@/lib/gmail";
+import { rejectIfSignedOut } from "@/lib/guard";
 import { applyMailAction, type MailAction } from "@/lib/mail-ops";
 import { demoMessagesFromBody, getConnection } from "@/lib/request";
 import type { MailMessage } from "@/lib/types";
@@ -6,6 +7,8 @@ import type { MailMessage } from "@/lib/types";
 const LIVE_ACTIONS = new Set(["markRead", "markUnread", "star", "unstar", "archive", "trash", "spam", "notSpam"]);
 
 export async function POST(request: Request) {
+  const denied = await rejectIfSignedOut();
+  if (denied) return denied;
   const body = (await request.json()) as {
     ids?: string[];
     action?: MailAction;

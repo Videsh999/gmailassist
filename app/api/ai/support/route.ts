@@ -1,7 +1,10 @@
 import { draftSupport } from "@/lib/ai";
+import { rejectIfSignedOut } from "@/lib/guard";
 import type { SupportIssue } from "@/lib/types";
 
 export async function POST(request: Request) {
+  const denied = await rejectIfSignedOut();
+  if (denied) return denied;
   const body = (await request.json()) as {
     company?: string;
     issue?: SupportIssue;

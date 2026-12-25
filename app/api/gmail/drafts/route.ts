@@ -1,7 +1,10 @@
 import { createGmailDraft } from "@/lib/gmail";
+import { rejectIfSignedOut } from "@/lib/guard";
 import { getConnection } from "@/lib/request";
 
 export async function POST(request: Request) {
+  const denied = await rejectIfSignedOut();
+  if (denied) return denied;
   const body = (await request.json()) as {
     to?: string;
     subject?: string;

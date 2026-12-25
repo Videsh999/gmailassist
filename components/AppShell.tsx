@@ -108,6 +108,11 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             >
               {status?.mode === "live" ? "Live" : "Demo"}
             </span>
+            <form action="/api/auth/logout" method="post">
+              <button type="submit" className="rounded-full border border-white/10 px-2.5 py-1 text-xs text-slate-300">
+                Sign out
+              </button>
+            </form>
           </div>
         </header>
         <main className="min-w-0 overflow-x-hidden px-4 py-6 lg:px-8">{children}</main>

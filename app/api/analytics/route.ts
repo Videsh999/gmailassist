@@ -1,10 +1,13 @@
 import { buildAnalytics } from "@/lib/analytics";
 import { createDemoState } from "@/lib/demo-data";
 import { listGmailMessages } from "@/lib/gmail";
+import { rejectIfSignedOut } from "@/lib/guard";
 import { getConnection } from "@/lib/request";
 import type { ActivityEntry, MailMessage } from "@/lib/types";
 
 export async function POST(request: Request) {
+  const denied = await rejectIfSignedOut();
+  if (denied) return denied;
   const body = (await request.json().catch(() => ({}))) as {
     messages?: MailMessage[];
     activity?: ActivityEntry[];

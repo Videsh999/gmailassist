@@ -1,10 +1,13 @@
 import { generateDigest } from "@/lib/ai";
 import { listGmailMessages, modifyGmailMessages } from "@/lib/gmail";
+import { rejectIfSignedOut } from "@/lib/guard";
 import { runAutomationPipeline } from "@/lib/mail-ops";
 import { demoStateFromBody, getConnection } from "@/lib/request";
 import type { AutomationId, DemoState } from "@/lib/types";
 
 export async function POST(request: Request) {
+  const denied = await rejectIfSignedOut();
+  if (denied) return denied;
   const body = (await request.json().catch(() => ({}))) as Partial<DemoState> & {
     ruleId?: AutomationId | "all";
   };

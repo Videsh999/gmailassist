@@ -1,9 +1,12 @@
 import { deleteGmailSpam, listGmailMessages } from "@/lib/gmail";
+import { rejectIfSignedOut } from "@/lib/guard";
 import { deleteSpam } from "@/lib/mail-ops";
 import { demoMessagesFromBody, getConnection } from "@/lib/request";
 import type { MailMessage } from "@/lib/types";
 
 export async function GET() {
+  const denied = await rejectIfSignedOut();
+  if (denied) return denied;
   const connection = await getConnection();
   if (connection.live && connection.tokens) {
     const messages = await listGmailMessages(connection.tokens, "in:spam");
@@ -14,6 +17,8 @@ export async function GET() {
 }
 
 export async function DELETE(request: Request) {
+  const denied = await rejectIfSignedOut();
+  if (denied) return denied;
   const body = (await request.json().catch(() => ({}))) as { ids?: string[]; messages?: MailMessage[] };
   const connection = await getConnection();
   if (connection.live && connection.tokens) {

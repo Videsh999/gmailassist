@@ -35,7 +35,7 @@ export default function SettingsPage() {
         </dl>
         <div className="mt-5 flex flex-wrap gap-2">
           {status?.gmailConfigured ? (
-            <a href="/api/auth/google" className="rounded-xl bg-teal-400 px-3 py-2 text-sm font-medium text-slate-950">
+            <a href="/api/auth/google?intent=gmail" className="rounded-xl bg-teal-400 px-3 py-2 text-sm font-medium text-slate-950">
               Connect Gmail
             </a>
           ) : (
@@ -44,7 +44,7 @@ export default function SettingsPage() {
             </a>
           )}
           {status?.gmailConnected ? (
-            <form action="/api/auth/logout" method="post">
+            <form action="/api/auth/disconnect" method="post">
               <button type="submit" className="rounded-xl border border-white/10 px-3 py-2 text-sm">
                 Disconnect Gmail
               </button>
@@ -64,14 +64,14 @@ export default function SettingsPage() {
       <section id="oauth-setup" className="rounded-3xl border border-white/10 bg-[#0e1524] p-5 text-sm leading-6 text-slate-300">
         <h2 className="text-sm font-semibold text-white">Vercel environment variables</h2>
         <p className="mt-2">
-          Add these in the Vercel project settings. Demo Mode stays on until Google OAuth credentials are present, so the dashboard remains fully interactive on the live URL.
+          Add these in the Vercel project settings. The dashboard stays locked until Google login is configured, then only the authorised Gmail account can sign in.
         </p>
         <ul className="mt-3 list-disc space-y-1 pl-5">
           <li>
             <code>GOOGLE_CLIENT_ID</code> and <code>GOOGLE_CLIENT_SECRET</code> from a Google Cloud OAuth client
           </li>
           <li>
-            <code>GOOGLE_REDIRECT_URI</code> — typically <code>{status?.redirectUri ?? "https://your-app.vercel.app/api/auth/callback"}</code>
+            Authorised redirect URI — <code>{status?.redirectUri ?? "https://your-app.vercel.app/api/auth/callback"}</code>. Add every preview and production URL you use.
           </li>
           <li>
             <code>NEXTAUTH_SECRET</code> or <code>AUTH_SECRET</code> to encrypt the Gmail token cookie
