@@ -1,12 +1,13 @@
 import { buildAnalytics } from "@/lib/analytics";
 import { createDemoState } from "@/lib/demo-data";
 import { listGmailMessages } from "@/lib/gmail";
-import { rejectIfSignedOut } from "@/lib/guard";
+import { rejectIfUnauthorized } from "@/lib/guard";
 import { getConnection } from "@/lib/request";
+import { readSyncSnapshot } from "@/lib/sync-store";
 import type { ActivityEntry, MailMessage } from "@/lib/types";
 
 export async function POST(request: Request) {
-  const denied = await rejectIfSignedOut();
+  const denied = await rejectIfUnauthorized(request);
   if (denied) return denied;
   const body = (await request.json().catch(() => ({}))) as {
     messages?: MailMessage[];
@@ -19,7 +20,8 @@ export async function POST(request: Request) {
     messages = await listGmailMessages(connection.tokens, "in:inbox OR in:spam");
   }
   if (!messages || messages.length === 0) {
-    messages = createDemoState().messages;
+    const snapshot = await readSyncSnapshot();
+    messages = snapshot?.messages ?? createDemoState().messages;
   }
   const analytics = buildAnalytics(
     messages,

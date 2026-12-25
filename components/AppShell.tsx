@@ -84,7 +84,11 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             <span
               className={`h-2 w-2 rounded-full ${status?.mode === "live" ? "bg-emerald-400" : "bg-amber-400"}`}
             />
-            {status?.mode === "live" ? "Live Gmail OAuth" : "Interactive Demo Mode"}
+            {status?.mode === "synced"
+              ? "Live Synced"
+              : status?.mode === "live"
+                ? "Live Gmail OAuth"
+                : "Interactive Demo Mode"}
           </div>
         </div>
       </aside>
@@ -106,13 +110,8 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                   : "border-amber-400/30 bg-amber-400/10 text-amber-200"
               }`}
             >
-              {status?.mode === "live" ? "Live" : "Demo"}
+              {status?.mode === "synced" ? "Live Synced" : status?.mode === "live" ? "Live" : "Demo"}
             </span>
-            <form action="/api/auth/logout" method="post">
-              <button type="submit" className="rounded-full border border-white/10 px-2.5 py-1 text-xs text-slate-300">
-                Sign out
-              </button>
-            </form>
           </div>
         </header>
         <main className="min-w-0 overflow-x-hidden px-4 py-6 lg:px-8">{children}</main>

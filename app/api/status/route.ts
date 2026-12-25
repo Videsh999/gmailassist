@@ -1,24 +1,29 @@
 import { ACCOUNT_EMAIL } from "@/lib/constants";
 import { getAiStatus } from "@/lib/ai";
-import { rejectIfSignedOut } from "@/lib/guard";
+import { getIdentity } from "../../../cursor/identity";
+import { rejectIfUnauthorized } from "@/lib/guard";
 import { getRedirectUri, isGmailConfigured, readTokens } from "@/lib/oauth";
-import { readSession } from "@/lib/session";
+import { readSyncSnapshot } from "@/lib/sync-store";
 import type { AppStatus } from "@/lib/types";
 
 export async function GET(request: Request) {
-  const denied = await rejectIfSignedOut();
+  const denied = await rejectIfUnauthorized(request);
   if (denied) return denied;
   const tokens = await readTokens();
-  const session = await readSession();
+  const snapshot = await readSyncSnapshot();
+  const identity = await getIdentity(request);
   const ai = getAiStatus();
+  const mode = tokens?.accessToken ? "live" : snapshot ? "synced" : "demo";
   const status: AppStatus = {
-    email: session?.email || tokens?.email || ACCOUNT_EMAIL,
-    mode: tokens?.accessToken ? "live" : "demo",
+    email: ACCOUNT_EMAIL,
+    mode,
     gmailConfigured: isGmailConfigured(),
     gmailConnected: Boolean(tokens?.accessToken),
     aiConfigured: ai.configured,
     aiProvider: ai.provider,
     redirectUri: getRedirectUri(request.url),
+    lastSyncedAt: snapshot?.syncedAt ?? null,
+    viewerName: identity.verified && identity.kind === "person" ? identity.name || null : null,
   };
-  return Response.json(status);
+  return Response.json(status, { headers: { "cache-control": "private, no-store" } });
 }

@@ -119,10 +119,11 @@ export function MailProvider({ children }: { children: ReactNode }) {
     const nextStatus = (await statusRes.json()) as AppStatus;
     setStatus(nextStatus);
 
-    if (nextStatus.mode === "live") {
+    if (nextStatus.mode === "live" || nextStatus.mode === "synced") {
       const mailRes = await fetch("/api/gmail/messages?folder=all");
-      const mailJson = (await mailRes.json()) as { messages: MailMessage[] };
+      const mailJson = (await mailRes.json()) as { messages: MailMessage[]; digest?: DigestBrief | null };
       setMessages(mailJson.messages);
+      if (mailJson.digest) setDigestState(mailJson.digest);
       const autoRes = await fetch("/api/automations");
       const autoJson = (await autoRes.json()) as { automations: AutomationRule[] };
       setAutomations((current) => (current.length ? current : autoJson.automations));
@@ -158,8 +159,12 @@ export function MailProvider({ children }: { children: ReactNode }) {
       await refresh();
       if (cancelled) return;
     })();
+    const timer = window.setInterval(() => {
+      void refresh();
+    }, 15000);
     return () => {
       cancelled = true;
+      window.clearInterval(timer);
     };
   }, [refresh]);
 
@@ -175,8 +180,9 @@ export function MailProvider({ children }: { children: ReactNode }) {
         notify(json.error ?? "Action failed");
         return;
       }
-      if (status?.mode === "live") {
-        await refresh();
+      if (status?.mode === "live" || status?.mode === "synced") {
+        if (json.messages) setMessages(json.messages);
+        else await refresh();
       } else if (json.messages) {
         const next = { ...snapshot(), messages: json.messages };
         applyDemoState(next);
@@ -194,8 +200,9 @@ export function MailProvider({ children }: { children: ReactNode }) {
         body: JSON.stringify({ ids, messages }),
       });
       const json = (await res.json()) as { messages?: MailMessage[]; deleted?: number };
-      if (status?.mode === "live") {
-        await refresh();
+      if (status?.mode === "live" || status?.mode === "synced") {
+        if (json.messages) setMessages(json.messages);
+        else await refresh();
       } else if (json.messages) {
         applyDemoState({ ...snapshot(), messages: json.messages });
       }

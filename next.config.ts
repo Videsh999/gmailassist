@@ -1,7 +1,8 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  serverExternalPackages: ["googleapis"],
+  allowedDevOrigins: ["127.0.0.1"],
+  serverExternalPackages: ["googleapis", "@electric-sql/pglite"],
   turbopack: {
     rules: {
       "*.css": {

@@ -1,10 +1,11 @@
 import { createDemoState } from "@/lib/demo-data";
 import { listGmailMessages } from "@/lib/gmail";
-import { rejectIfSignedOut } from "@/lib/guard";
+import { rejectIfUnauthorized } from "@/lib/guard";
 import { getConnection } from "@/lib/request";
+import { readSyncSnapshot } from "@/lib/sync-store";
 
-export async function GET(_request: Request, context: RouteContext<"/api/gmail/messages/[id]">) {
-  const denied = await rejectIfSignedOut();
+export async function GET(request: Request, context: RouteContext<"/api/gmail/messages/[id]">) {
+  const denied = await rejectIfUnauthorized(request);
   if (denied) return denied;
   const { id } = await context.params;
   const connection = await getConnection();
@@ -16,7 +17,9 @@ export async function GET(_request: Request, context: RouteContext<"/api/gmail/m
     return Response.json({ message });
   }
 
-  const message = createDemoState().messages.find((item) => item.id === id);
+  const snapshot = await readSyncSnapshot();
+  const source = snapshot?.messages ?? createDemoState().messages;
+  const message = source.find((item) => item.id === id);
   if (!message) return Response.json({ error: "Not found" }, { status: 404 });
   return Response.json({ message });
 }

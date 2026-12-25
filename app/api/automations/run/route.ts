@@ -1,12 +1,13 @@
 import { generateDigest } from "@/lib/ai";
 import { listGmailMessages, modifyGmailMessages } from "@/lib/gmail";
-import { rejectIfSignedOut } from "@/lib/guard";
+import { rejectIfUnauthorized } from "@/lib/guard";
 import { runAutomationPipeline } from "@/lib/mail-ops";
 import { demoStateFromBody, getConnection } from "@/lib/request";
+import { readSyncSnapshot, updateSyncedMessages } from "@/lib/sync-store";
 import type { AutomationId, DemoState } from "@/lib/types";
 
 export async function POST(request: Request) {
-  const denied = await rejectIfSignedOut();
+  const denied = await rejectIfUnauthorized(request);
   if (denied) return denied;
   const body = (await request.json().catch(() => ({}))) as Partial<DemoState> & {
     ruleId?: AutomationId | "all";
@@ -32,7 +33,8 @@ export async function POST(request: Request) {
     return Response.json({ mode: "live", ...result });
   }
 
-  const state = demoStateFromBody(body);
+  const snapshot = await readSyncSnapshot();
+  const state = demoStateFromBody(snapshot ? { ...body, messages: snapshot.messages } : body);
   const result = runAutomationPipeline({
     messages: state.messages,
     automations: state.automations,
@@ -40,6 +42,10 @@ export async function POST(request: Request) {
   });
   if (result.digest) {
     result.digest = await generateDigest(result.messages);
+  }
+  if (snapshot) {
+    await updateSyncedMessages(result.messages);
+    return Response.json({ mode: "synced", ...result });
   }
   return Response.json({ mode: "demo", ...result });
 }

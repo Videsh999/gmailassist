@@ -27,7 +27,20 @@ export type AutomationId =
   | "spam"
   | "drafts";
 
-export type ConnectionMode = "demo" | "live";
+export type ConnectionMode = "demo" | "live" | "synced";
+
+export type AlertSeverity = "emergency" | "urgent" | "hot" | "high";
+
+export interface UrgentAlert {
+  id: string;
+  severity: AlertSeverity;
+  subject: string;
+  fromName: string;
+  fromEmail: string;
+  timestamp: string;
+  summary: string;
+  recommendedAction: string;
+}
 
 export interface MailMessage {
   id: string;
@@ -119,6 +132,8 @@ export interface AppStatus {
   aiConfigured: boolean;
   aiProvider: string | null;
   redirectUri: string;
+  lastSyncedAt: string | null;
+  viewerName: string | null;
 }
 
 export interface AnalyticsSnapshot {

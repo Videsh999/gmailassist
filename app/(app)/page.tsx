@@ -15,8 +15,11 @@ import {
 } from "recharts";
 import { Play } from "lucide-react";
 import { useMail } from "@/components/MailProvider";
+import { UrgentAlerts } from "@/components/UrgentAlerts";
+import { buildAlerts } from "@/lib/alerts";
 import { buildAnalytics } from "@/lib/analytics";
 import { ACCOUNT_EMAIL } from "@/lib/constants";
+import { formatDateTime } from "@/lib/format";
 
 const PIE_COLORS = ["#fb7185", "#38bdf8", "#5eead4", "#a78bfa", "#fbbf24", "#94a3b8"];
 
@@ -28,6 +31,13 @@ export default function OverviewPage() {
     () => buildAnalytics(messages, activity, automatedActionsToday),
     [messages, activity, automatedActionsToday],
   );
+  const alerts = useMemo(() => buildAlerts(messages), [messages]);
+  const modeLabel =
+    status?.mode === "synced"
+      ? `Live Synced — ${status.email}${status.lastSyncedAt ? ` · ${formatDateTime(status.lastSyncedAt)}` : ""}`
+      : status?.mode === "live"
+        ? "Live Gmail OAuth"
+        : "Interactive Demo Mode";
 
   const kpis = [
     { label: "Total Inbox", value: analytics.totalInbox },
@@ -45,7 +55,7 @@ export default function OverviewPage() {
           <p className="text-xs uppercase tracking-[0.2em] text-teal-300">Command overview</p>
           <h1 className="mt-2 text-2xl font-semibold">Gmail Assist for Videsh</h1>
           <p className="mt-1 text-sm text-slate-400">
-            {status?.email ?? ACCOUNT_EMAIL} · {status?.mode === "live" ? "Live Gmail OAuth" : "Interactive Demo Mode"}
+            {modeLabel}
           </p>
         </div>
         <button
@@ -58,6 +68,8 @@ export default function OverviewPage() {
           {pipelineRunning ? "Running pipeline…" : "Run All Automations"}
         </button>
       </section>
+
+      <UrgentAlerts alerts={alerts} />
 
       <section className="grid gap-3 sm:grid-cols-2 xl:grid-cols-6">
         {kpis.map((kpi) => (

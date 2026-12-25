@@ -1,9 +1,7 @@
-import { requireSession } from "@/lib/session";
+import { requireIdentity } from "../cursor/identity";
 
-export async function rejectIfSignedOut() {
-  const session = await requireSession();
-  if (!session) {
-    return Response.json({ error: "Sign in with Google to continue." }, { status: 401 });
-  }
+export async function rejectIfUnauthorized(request: Request) {
+  const identity = await requireIdentity(request);
+  if (identity instanceof Response) return identity;
   return null;
 }
